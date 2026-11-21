@@ -129,3 +129,21 @@ The output dimensions were verified as 112x112x3.
 - roll_no is unique; attendance.status is restricted to PRESENT / REVIEW / UNKNOWN.
 - Test (scripts/07_test_db.py): embedding round-trip with np.allclose = True; duplicate roll_no and invalid status are rejected.
 - Backup script: scripts/08_backup_db.py (data/backup/).
+
+
+
+## Phase 9: Enrollment
+
+- app/config.py stores the camera source URL.
+- app/enroll.py runs student enrollment using: python -m app.enroll.
+- Flow: name + roll number -> consent gate -> camera capture -> face embeddings -> average -> L2 normalization -> duplicate check -> database storage -> consent record -> audit log.
+- Capture: 10 frames maximum, one every 0.6 seconds, exactly one detected face with score >= 0.85.
+- Minimum accepted frames: 5.
+- Face prompts: straight, left, right, up, down and smile.
+- Duplicate check: warns when cosine similarity exceeds 0.5.
+- Privacy: no face photographs or frame-wise embedding files are saved to disk. Only the final embedding is stored in the database.
+- Consent: enrollment is cancelled when consent is refused. Formal consent documentation will be finalized in Phase 21.
+- Enrolled 2 people (myself + 1 friend, with consent).
+- Verification: both embeddings have shape (128,) and L2 norm 1.000.
+- Tests: duplicate detection, duplicate cancellation and consent refusal passed.
+- Observation: Both students enrolled successfully with 10 accepted frames.

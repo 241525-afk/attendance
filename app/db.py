@@ -167,6 +167,17 @@ def add_course(code, name):
         return cur.lastrowid
 
 
+def get_course_by_code(code):
+    """Find a course using its unique course code."""
+    with connect() as conn:
+        row = conn.execute(
+            "SELECT * FROM courses WHERE code = ?",
+            (code,)
+        ).fetchone()
+
+    return dict(row) if row else None
+
+
 def add_to_roster(course_id, student_id):
     with connect() as conn:
         conn.execute(
@@ -190,6 +201,29 @@ def get_roster_embeddings(course_id, model_name="sface"):
 
     ids = [r["id"] for r in rows]
     names = [r["name"] for r in rows]
+    matrix = np.stack([
+        blob_to_emb(r["embedding"]) for r in rows
+    ])
+
+    return ids, names, matrix
+
+
+def get_all_embeddings(model_name="sface"):
+    """Return (student_ids, names, matrix) for all enrolled students."""
+
+    with connect() as conn:
+        rows = conn.execute(
+            "SELECT id, name, embedding FROM students "
+            "WHERE model_name = ? ORDER BY id",
+            (model_name,),
+        ).fetchall()
+
+    if not rows:
+        return [], [], np.zeros((0, 128), dtype=np.float32)
+
+    ids = [r["id"] for r in rows]
+    names = [r["name"] for r in rows]
+
     matrix = np.stack([
         blob_to_emb(r["embedding"]) for r in rows
     ])
