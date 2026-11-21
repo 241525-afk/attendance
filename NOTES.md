@@ -118,3 +118,14 @@ The output dimensions were verified as 112x112x3.
 - Results at 0.363: 6 genuine pairs (mean 0.915, 0 rejected), 9 impostor pairs (mean 0.209, 0 accepted).
 - Outputs: reports/scores.csv, reports/hist_scores.png
 - Dataset limitation: Preliminary test using 2 people only; more participants are needed for reliable validation.
+
+
+## Phase 8: Database
+
+- SQLite database at data/attendance.db (git-ignored). Code in app/db.py.
+- Tables: students, courses, roster, sessions, attendance, consents, audit_log.
+- Embeddings are stored as float32 BLOBs (emb.astype(np.float32).tobytes()) and loaded with np.frombuffer.
+- students has a model_name column so SFace (128-d) and InsightFace (512-d) embeddings are never mixed.
+- roll_no is unique; attendance.status is restricted to PRESENT / REVIEW / UNKNOWN.
+- Test (scripts/07_test_db.py): embedding round-trip with np.allclose = True; duplicate roll_no and invalid status are rejected.
+- Backup script: scripts/08_backup_db.py (data/backup/).
