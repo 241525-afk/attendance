@@ -147,3 +147,29 @@ The output dimensions were verified as 112x112x3.
 - Verification: both embeddings have shape (128,) and L2 norm 1.000.
 - Tests: duplicate detection, duplicate cancellation and consent refusal passed.
 - Observation: Both students enrolled successfully with 10 accepted frames.
+
+
+## Phase 10: Baseline attendance
+Implemented app/attend.py (run with: python -m app.attend).
+Pipeline: detect -> align -> embed -> cosine similarity matching -> manual confirmation.
+Roster embeddings loaded successfully for course AI100.
+Matching threshold: 0.363.
+Attendance records saved with status PRESENT and recognition scores.
+One attendance per student per session enforced using a Python set.
+Session start/end and attendance confirmation events recorded in audit_log.
+Database verification completed using scripts/10_show_attendance.py.
+Attendance results:
+Session 3: Muhammad Nouman Aamir - PRESENT (0.666).
+Session 4: Muhammad Nouman Aamir - PRESENT (0.670).
+Session 4: M Arslan Aamir - PRESENT (0.754).
+Tests:
+Enrolled person: PASS.
+Second enrolled person: PASS.
+Unknown person: Not tested.
+Two people simultaneously: Not tested.
+Photo replay: Not tested.
+Database verification: PASS (3 records retrieved).
+FPS: Not recorded.
+PROCESS_EVERY: 1.
+Errors observed: Initial lowercase attendance status caused a SQLite CHECK constraint error. Fixed by using uppercase PRESENT.
+Limitation: This is a supervised baseline. No liveness detection or independent identity verification is implemented.
