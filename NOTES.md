@@ -107,12 +107,4 @@ The built-in and manual alignment outputs looked almost identical.
 Both methods successfully produced clean face crops.
 The output dimensions were verified as 112x112x3.
 
-## Phase 7: Face Embeddings and Matching
 
-- Status: Not started.
-- Planned: Generate face embeddings using SFace.
-- Planned: Extract numerical feature vectors from aligned face images.
-- Planned: Calculate cosine similarity between two face embeddings.
-- Planned: Compare same-person and different-person face images.
-- Planned: Test similarity thresholds.
-- Planned: Evaluate face matching results.
