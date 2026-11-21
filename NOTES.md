@@ -21,3 +21,24 @@
 - Low light: noticeable noise, face is hard to see
 - Distance 1 m: clear
 - Distance 3 m: face is small and blurry
+
+## Phase 5: Detection tests
+
+- Single frontal face: detected, score about 0.92
+- Multiple faces: 2 faces detected successfully
+- Side face: passed
+- Mask: passed
+- Glasses: passed
+- Low light: passed
+- Distance 2-3 m: passed
+- Threshold 0.6 vs 0.9: Both thresholds worked; threshold controls verified
+- Detection time: about 313 ms per frame
+
+### Phase 5 Summary
+
+- YuNet face detection implemented successfully.
+- Live IP Webcam stream connected successfully.
+- Green bounding boxes and five facial landmarks displayed.
+- Confidence scores displayed.
+- Keyboard threshold controls (1, 2, 3) working.
+- All detection tests passed.
