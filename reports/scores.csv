@@ -1,0 +1,16 @@
+pair,label,score
+malikaamirawan_1.jpg vs malikaamirawan_2.jpg,1,0.855111837387085
+malikaamirawan_1.jpg vs malikaamirawan_3.jpg,1,0.8891799449920654
+malikaamirawan_1.jpg vs mna_1.jpg,0,0.1889459788799286
+malikaamirawan_1.jpg vs mna_2.jpg,0,0.2266416996717453
+malikaamirawan_1.jpg vs mna_3.jpg,0,0.22444362938404083
+malikaamirawan_2.jpg vs malikaamirawan_3.jpg,1,0.9250367283821106
+malikaamirawan_2.jpg vs mna_1.jpg,0,0.16863274574279785
+malikaamirawan_2.jpg vs mna_2.jpg,0,0.20425547659397125
+malikaamirawan_2.jpg vs mna_3.jpg,0,0.19215187430381775
+malikaamirawan_3.jpg vs mna_1.jpg,0,0.19959506392478943
+malikaamirawan_3.jpg vs mna_2.jpg,0,0.23909133672714233
+malikaamirawan_3.jpg vs mna_3.jpg,0,0.24105273187160492
+mna_1.jpg vs mna_2.jpg,1,0.9449402093887329
+mna_1.jpg vs mna_3.jpg,1,0.9231752157211304
+mna_2.jpg vs mna_3.jpg,1,0.9532754421234131

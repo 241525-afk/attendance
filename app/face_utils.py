@@ -106,5 +106,35 @@ def align_face_manual(frame, face):
     )
 
 
-print("Face utilities created successfully!")
+# --------------------------------------------------
+# Phase 7: Embedding and Matching
+# --------------------------------------------------
 
+def embed_raw(frame, face):
+    """Detect-aligned face -> raw SFace feature, shape (1, 128)."""
+
+    aligned = recognizer.alignCrop(frame, face)
+    return recognizer.feature(aligned).copy()
+
+
+def embed_face(frame, face):
+    """Align -> embed -> L2 normalize. Returns a float32 vector of shape (128,)."""
+
+    feat = embed_raw(frame, face).astype(np.float32).ravel()
+    norm = np.linalg.norm(feat)
+
+    return feat / norm if norm > 0 else feat
+
+
+def cosine_score(f1, f2):
+    """Cosine similarity of two L2-normalized embeddings."""
+
+    return float(
+        np.dot(
+            np.asarray(f1).ravel(),
+            np.asarray(f2).ravel()
+        )
+    )
+
+
+print("Face utilities created successfully!")

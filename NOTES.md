@@ -108,3 +108,13 @@ Both methods successfully produced clean face crops.
 The output dimensions were verified as 112x112x3.
 
 
+
+## Phase 7: Embedding and matching
+
+- SFace gives a 128-d embedding (feature shape (1, 128)); we L2-normalize it, so cosine similarity = dot product.
+- Verified: our cosine score matches cv2.FaceRecognizerSF.match with FR_COSINE (difference: ___).
+- Collected 3 photos each of 2 consenting people in data/raw/people/ (not published).
+- Starting threshold: 0.363 (SFace published cosine threshold); real tuning is in Phase 20.
+- Results at 0.363: 6 genuine pairs (mean 0.915, 0 rejected), 9 impostor pairs (mean 0.209, 0 accepted).
+- Outputs: reports/scores.csv, reports/hist_scores.png
+- Dataset limitation: Preliminary test using 2 people only; more participants are needed for reliable validation.
