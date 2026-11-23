@@ -173,3 +173,45 @@ FPS: Not recorded.
 PROCESS_EVERY: 1.
 Errors observed: Initial lowercase attendance status caused a SQLite CHECK constraint error. Fixed by using uppercase PRESENT.
 Limitation: This is a supervised baseline. No liveness detection or independent identity verification is implemented.
+
+
+
+## Phase 11: Quality Assessment
+
+- Implemented face quality assessment in `app/quality.py`.
+- Each face receives a quality score between 0 and 1.
+- Quality formula:
+  `Q = 0.35*blur + 0.20*light + 0.25*size + 0.20*pose`
+- Blur is measured using Laplacian variance on the aligned grayscale face.
+- Lighting uses mean grayscale intensity (ideal range: 90-170).
+- Size is based on face bounding-box width in pixels.
+- Pose is estimated using nose offset relative to the midpoint between the eyes.
+- Minimum quality threshold: `MIN_QUALITY = 0.3`.
+
+### Live Testing and Dataset
+
+- Created `scripts/11_quality_live.py` for live camera quality testing and CSV recording.
+- Recorded 292 frames across five conditions:
+  - Normal: 68
+  - Far: 67
+  - Side: 80
+  - Dark: 34
+  - Blur: 43
+- Recorded numerical measurements in `reports/quality_frames.csv`.
+
+### Evaluation Results
+
+- Created `scripts/12_quality_plots.py` for quality analysis.
+- Pearson correlation between quality and genuine cosine score: **0.808**.
+- Frames below MIN_QUALITY: **0.0%**.
+- Generated:
+  - `reports/quality_hist.png`
+  - `reports/quality_vs_score.png`
+
+### Observations and Final Decision
+
+- Side and dark conditions showed lower average quality scores.
+- Far and blur conditions still received relatively high scores.
+- Normalization constants require further camera-specific tuning.
+- The final system uses the simple quality score because it is lightweight and explainable.
+- MagFace and SER-FIQ are optional future comparisons.
