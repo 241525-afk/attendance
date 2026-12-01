@@ -215,3 +215,26 @@ Limitation: This is a supervised baseline. No liveness detection or independent 
 - Normalization constants require further camera-specific tuning.
 - The final system uses the simple quality score because it is lightweight and explainable.
 - MagFace and SER-FIQ are optional future comparisons.
+
+
+
+## Phase 12: Quality-weighted fusion
+
+- app/fusion.py: three methods (single frame, plain average, quality-weighted), all L2-normalized.
+- Multi-frame fusion raised the genuine cosine score by about 0.02-0.03 over a single frame in all 5 conditions (normal, blur, far, side, dark).
+- Quality-weighted vs plain average: difference < 0.001. The quality score barely varies between frames, so the weights are almost equal (same weakness seen in Phase 11).
+- Blur scored higher than normal (0.655 vs 0.565); probably a recording-session difference, not a real effect.
+- Outputs: reports/fusion_trials.csv, reports/fusion_plots/ (overall, per-condition, score distributions).
+- Limitations: very small dataset (1-2 people). Camera was changed to the built-in webcam, so scores differ from the IP Webcam phase.
+- Not done yet: fusion inside enroll.py and attend.py (Step 12.5).
+
+## Phase 13: Liveness (pretrained MiniFASNetV2-SE ONNX)
+
+- app/liveness.py, model: models/best_model.onnx, input 128x128, crop expansion 1.5.
+- Normalization mode div255 and real index 0 chosen from data. Modes half, imagenet and raw failed (live margin negative or huge overlap). A single-frame snapshot had suggested raw; the 1260-frame test showed it was wrong.
+- p_real saturates (screen photo also gave ~0.998), so the decision uses margin = logit_real - logit_spoof.
+- Data: 451 live frames vs 809 screen-photo frames (one person, one phone), reports/liveness_v2.csv.
+- Threshold 3.0: BPCER 1.8%, APCER 0.2%, ACER 0.010. Threshold tuned on the same data, so optimistic.
+- Pipeline plan: median margin over 10-15 frames via is_live().
+- Not tested yet: print, replay, dim light, other people, new session on new data.
+- Limitation: basic liveness only, limited testing.

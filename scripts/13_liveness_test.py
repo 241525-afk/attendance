@@ -1,4 +1,3 @@
-
 import csv
 import os
 import sys
@@ -24,12 +23,17 @@ TYPES = {
 
 LIVE_TYPES = {"live", "live_dim"}
 
-CSV_PATH = os.path.join(ROOT, "reports", "liveness_scores.csv")
+# Naya CSV: purani rows (sirf div255) se mix nahi hogi
+CSV_PATH = os.path.join(ROOT, "reports", "liveness_v2.csv")
 
 COLUMNS = [
-    "time", "type", "label", "p_real",
-    "logit_0", "logit_1", "norm_mode", "real_index"
+    "time", "type", "label", "norm_mode",
+    "logit_0", "logit_1", "margin", "p_real", "real_index"
 ]
+
+# Display ke liye margin threshold (raw mode mein 0 se shuru, baad mein tune hoga)
+MARGIN_THRESHOLD = 3.0
+DISPLAY_MODE = liveness.NORM_MODE      # abhi "raw"
 
 
 cap = open_camera()
@@ -38,18 +42,18 @@ current = "live"
 recording = False
 rows = []
 
-print("\nPHASE 13 - LIVENESS TEST")
+print("\nPHASE 13 - LIVENESS TEST (v2)")
 print("=" * 45)
-
 print("Keys:")
 print("l = Live face")
 print("d = Live face in dim light")
 print("1 = Screen photo")
 print("2 = Printed photo")
 print("3 = Video replay")
-print("r = Start/stop recording")
-print("p = Test all normalization modes")
+print("r = Start/stop recording (all 4 modes saved per frame)")
+print("p = Print logits for all modes (single frame)")
 print("q = Quit and save")
+print(f"Display mode: {DISPLAY_MODE}, margin threshold: {MARGIN_THRESHOLD}")
 
 try:
     while True:
@@ -64,67 +68,63 @@ try:
 
         if face is not None:
 
-            logits = liveness.liveness_logits(frame, face)
-
-            p = float(
-                liveness.softmax(logits)[liveness.REAL_INDEX]
-            )
-
-            is_real = p >= liveness.LIVENESS_THRESHOLD
+            # Screen par dikhane wala mode
+            lg = liveness.liveness_logits(frame, face, DISPLAY_MODE)
+            margin = float(lg[liveness.REAL_INDEX] - lg[1 - liveness.REAL_INDEX])
+            is_real = margin >= MARGIN_THRESHOLD
 
             color = (0, 255, 0) if is_real else (0, 0, 255)
 
             x, y, w, h = [int(v) for v in face[:4]]
 
-            cv2.rectangle(
-                frame,
-                (x, y),
-                (x + w, y + h),
-                color,
-                2
-            )
+            cv2.rectangle(frame, (x, y), (x + w, y + h), color, 2)
 
             cv2.putText(
                 frame,
-                f"{'REAL' if is_real else 'SPOOF'} p={p:.2f}",
+                f"{'REAL' if is_real else 'SPOOF'} margin={margin:.1f}",
                 (x, max(y - 10, 20)),
-                cv2.FONT_HERSHEY_SIMPLEX,
-                0.7,
-                color,
-                2
+                cv2.FONT_HERSHEY_SIMPLEX, 0.7, color, 2
             )
 
             cv2.putText(
                 frame,
-                f"logits [{logits[0]:.2f}, {logits[1]:.2f}]",
+                f"{DISPLAY_MODE} logits [{lg[0]:.1f}, {lg[1]:.1f}]",
                 (10, 60),
-                cv2.FONT_HERSHEY_SIMPLEX,
-                0.6,
-                (0, 255, 255),
-                2
+                cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 255), 2
             )
 
             if recording:
 
-                rows.append([
-                    time.strftime("%H:%M:%S"),
-                    current,
-                    int(current in LIVE_TYPES),
-                    round(p, 4),
-                    round(float(logits[0]), 4),
-                    round(float(logits[1]), 4),
-                    liveness.NORM_MODE,
-                    liveness.REAL_INDEX
-                ])
+                now = time.strftime("%H:%M:%S")
+
+                # Har frame par saare modes record karo
+                for mode in liveness.NORM_MODES:
+
+                    m_lg = liveness.liveness_logits(frame, face, mode)
+                    m_margin = float(
+                        m_lg[liveness.REAL_INDEX] - m_lg[1 - liveness.REAL_INDEX]
+                    )
+                    m_p = float(
+                        liveness.softmax(m_lg)[liveness.REAL_INDEX]
+                    )
+
+                    rows.append([
+                        now,
+                        current,
+                        int(current in LIVE_TYPES),
+                        mode,
+                        round(float(m_lg[0]), 4),
+                        round(float(m_lg[1]), 4),
+                        round(m_margin, 4),
+                        round(m_p, 4),
+                        liveness.REAL_INDEX
+                    ])
 
         cv2.putText(
             frame,
             f"{'REC' if recording else 'idle'} [{current}] rows: {len(rows)}",
             (10, 28),
-            cv2.FONT_HERSHEY_SIMPLEX,
-            0.7,
-            (0, 255, 255),
-            2
+            cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 255), 2
         )
 
         cv2.imshow("liveness test", frame)
@@ -144,20 +144,11 @@ try:
 
         elif key == ord("p") and face is not None:
 
-            print(f"\nRaw logits for '{current}':")
+            print(f"\nLogits for '{current}':")
 
             for mode in liveness.NORM_MODES:
-
-                lg = liveness.liveness_logits(
-                    frame,
-                    face,
-                    mode
-                )
-
-                print(
-                    f"  {mode:9s} "
-                    f"logits = [{lg[0]:8.3f}, {lg[1]:8.3f}]"
-                )
+                lg = liveness.liveness_logits(frame, face, mode)
+                print(f"  {mode:9s} logits = [{lg[0]:8.3f}, {lg[1]:8.3f}]")
 
 finally:
 
@@ -172,12 +163,9 @@ if rows:
     new_file = not os.path.exists(CSV_PATH)
 
     with open(CSV_PATH, "a", newline="") as f:
-
         writer = csv.writer(f)
-
         if new_file:
             writer.writerow(COLUMNS)
-
         writer.writerows(rows)
 
     print(f"Saved {len(rows)} rows to {CSV_PATH}")

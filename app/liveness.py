@@ -1,5 +1,10 @@
+"""Pretrained liveness (anti-spoofing): MiniFASNetV2-SE ONNX model.
 
-"""Pretrained liveness (anti-spoofing): MiniFASNetV2-SE ONNX model."""
+Decision uses the logit margin (logit_real - logit_spoof), NOT p_real,
+because softmax saturates near 1.0 and hides the difference between
+live and spoof. Verified on 451 live vs 809 screen-photo frames (one
+person, one phone): div255 separated best.
+"""
 
 import os
 
@@ -14,11 +19,16 @@ MODEL_PATH = os.path.join(ROOT, "models", "best_model.onnx")
 INPUT_SIZE = 128
 BBOX_EXPANSION = 1.5
 
-# These settings will be verified experimentally in the probe step.
+# Verified experimentally in Phase 13 (div255 best; half/imagenet/raw failed).
 NORM_MODE = "div255"
 REAL_INDEX = 0
 
+# Old probability threshold. Do NOT use in the pipeline (kept only for old scripts).
 LIVENESS_THRESHOLD = 0.5
+
+# Phase 13: margin-based decision. Tuned on the same data (optimistic),
+# so re-check on new data before trusting it.
+LIVENESS_MARGIN_THRESHOLD = 3.0
 
 NORM_MODES = ["div255", "half", "imagenet", "raw"]
 
@@ -138,8 +148,29 @@ def liveness_logits(frame, face, norm_mode=None):
 
 
 def liveness_score(frame, face):
-    """Probability that the face is real, in [0, 1]."""
+    """Probability that the face is real, in [0, 1].
+
+    WARNING: saturates (screen photos also give ~0.99). Do not use for the
+    attendance decision; use liveness_margin() / is_live() instead.
+    """
 
     return float(
         softmax(liveness_logits(frame, face))[REAL_INDEX]
     )
+
+
+def liveness_margin(frame, face):
+    """logit(real) - logit(spoof). Higher = more likely real."""
+
+    lg = liveness_logits(frame, face)
+
+    return float(lg[REAL_INDEX] - lg[1 - REAL_INDEX])
+
+
+def is_live(margins, thr=LIVENESS_MARGIN_THRESHOLD):
+    """Decide from the median margin of 10-15 frames (less noisy than 1 frame)."""
+
+    if len(margins) == 0:
+        return False
+
+    return float(np.median(margins)) >= thr
