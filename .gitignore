@@ -5,3 +5,4 @@ models/*.onnx
 *.db
 .env
 __pycache__/
+reports/crops/

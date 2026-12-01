@@ -4,7 +4,7 @@ import os
 from datetime import datetime
 
 # IP Webcam URL
-CAM_SOURCE = "http://192.168.10.4:8080/video"
+CAM_SOURCE = 0
 
 os.makedirs("data/raw", exist_ok=True)
 

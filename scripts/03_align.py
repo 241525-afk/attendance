@@ -1,4 +1,4 @@
-﻿
+
 import os
 import sys
 from datetime import datetime
@@ -17,7 +17,7 @@ from app.face_utils import (
     align_face_manual
 )
 
-CAM_SOURCE = "http://192.168.10.4:8080/video"
+CAM_SOURCE = 0
 
 # Open camera
 cap = cv2.VideoCapture(CAM_SOURCE)

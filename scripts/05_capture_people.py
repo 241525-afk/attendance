@@ -2,7 +2,7 @@
 import os
 import cv2
 
-CAM_SOURCE = "http://192.168.10.4:8080/video"  # Apna same camera URL
+CAM_SOURCE = 0  # Apna same camera URL
 
 SAVE_DIR = os.path.join("data", "raw", "people")
 os.makedirs(SAVE_DIR, exist_ok=True)

@@ -17,7 +17,7 @@ import time
 # --------------------------------------------------
 
 # Phone (IP Webcam) URL, or 0 / 1 for USB or built-in webcam
-CAM_SOURCE = "http://192.168.10.4:8080/video"
+CAM_SOURCE = 0
 
 
 # Camera connection settings

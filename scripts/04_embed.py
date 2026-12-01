@@ -14,7 +14,7 @@ from app.face_utils import (
     recognizer
 )
 
-CAM_SOURCE = "http://192.168.10.4:8080/video"  # apna camera URL
+CAM_SOURCE = 0  # apna camera URL
 THRESHOLD = 0.363
 
 # Open camera

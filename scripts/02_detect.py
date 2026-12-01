@@ -6,7 +6,7 @@ import time
 # CONFIGURATION
 # ==============================
 
-CAM_SOURCE = "http://192.168.10.4:8080/video"
+CAM_SOURCE = 0
 
 MODEL_PATH = "models/face_detection_yunet_2023mar.onnx"
 
