@@ -238,3 +238,17 @@ Limitation: This is a supervised baseline. No liveness detection or independent 
 - Pipeline plan: median margin over 10-15 frames via is_live().
 - Not tested yet: print, replay, dim light, other people, new session on new data.
 - Limitation: basic liveness only, limited testing.
+
+
+## Phase 12.5: Automatic attendance (fusion + liveness + abstention)
+
+- New files: app/pipeline.py (collect_window), app/decision.py (decide), app/attend.py (rewritten, SPACE = scan person), app/attend_baseline.py (old supervised version, kept as ablation row 1), scripts/16_pipeline_test.py.
+- Flow: detect -> quality -> liveness (median margin of 12 frames) -> quality-weighted fusion -> cosine match -> PRESENT / REVIEW / UNKNOWN / SPOOF.
+- Rules: median margin < 0 = SPOOF (not recorded); margin 0-3, score 0.363-0.45, or top-2 gap < 0.05 = REVIEW; score < 0.363 = UNKNOWN.
+- Pipeline test (16_pipeline_test.py, 12 frames each): real face margin median +6.6 (is_live True); phone photo -6.3 (False); dim light +2.1 (real face rejected, false reject).
+- Quality score was higher for the phone photo (0.79) than the real face (0.68), so quality cannot stop spoofing; liveness is needed.
+- Session 20 (auto attendance): real face PRESENT (score 0.70, gap 0.20, margin +3.9); 3 phone-photo attempts all SPOOF (margins -8.9, -7.0, -7.7), none recorded.
+- Quality finding: the 0.808 correlation between quality and genuine score comes almost entirely from the pose part (0.824). Blur, light and size saturated or showed no relation (blur -0.013) in the old IP Webcam data; the "blur", "far" and "dark" conditions were not really degraded.
+- T_HIGH 0.45, MIN_GAP 0.05 and the liveness threshold are placeholders, to be tuned in Phase 20.
+- Not tested yet: Abdullah/Arslan as PRESENT, unknown person, print, replay, dim light inside attend.py.
+- Limitations: one person, one phone, one webcam; threshold 3 tuned on the same data. Quality constants need new data on the built-in webcam.
