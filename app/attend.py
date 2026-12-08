@@ -1,7 +1,7 @@
-"""Phase 12.5: automatic attendance. Press SPACE to scan a person.
+"""Automatic attendance. Press SPACE to scan a person.
 
 detect -> quality -> liveness (median margin) -> fusion -> match
--> PRESENT / REVIEW / UNKNOWN (+ SPOOF, logged only).
+-> PRESENT / REVIEW / UNKNOWN / SPOOF (SPOOF is logged only, never recorded).
 """
 
 import time
@@ -102,6 +102,8 @@ def main():
             if face is not None:
                 x, y, w, h = [int(v) for v in face[:4]]
                 cv2.rectangle(frame, (x, y), (x + w, y + h), (255, 255, 255), 2)
+                cv2.putText(frame, f"face {w}px", (x, max(y - 8, 15)),
+                            cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1)
 
             cv2.putText(
                 frame,
@@ -113,7 +115,7 @@ def main():
 
             if last and time.time() - last[2] < RESULT_SHOW_SECONDS:
                 cv2.putText(frame, last[0], (15, 100),
-                            cv2.FONT_HERSHEY_SIMPLEX, 0.8, last[1], 2)
+                            cv2.FONT_HERSHEY_SIMPLEX, 0.7, last[1], 2)
 
             cv2.imshow(WINDOW_NAME, frame)
             key = cv2.waitKey(1) & 0xFF
@@ -141,6 +143,8 @@ def main():
                 sid = student_ids[res["idx"]]
                 name = names[res["idx"]]
 
+            mtxt = f"{res['margin']:+.2f}" if res["margin"] is not None else "n/a"
+
             detail = (f"session_id={session_id} status={status} "
                       f"student_id={sid} score={res['score']} gap={res['gap']} "
                       f"margin={res['margin']} frames={res['n']} reason={res['reason']}")
@@ -156,7 +160,7 @@ def main():
                                           reason="auto_fused")
                         present_ids.add(sid)
                         review_ids.discard(sid)
-                        text = f"PRESENT: {name} ({res['score']:.2f})"
+                        text = f"PRESENT: {name} ({res['score']:.2f}) live {mtxt}"
                         color = COLORS["PRESENT"]
                     except Exception as e:
                         text = f"Save failed: {e}"
@@ -179,7 +183,7 @@ def main():
                         color = COLORS["UNKNOWN"]
 
             elif status == "SPOOF":
-                text = f"SPOOF suspected (margin {res['margin']:.1f}) - not recorded"
+                text = f"SPOOF suspected (margin {mtxt}) - not recorded"
                 color = COLORS["SPOOF"]
 
             elif status == "UNKNOWN":

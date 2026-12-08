@@ -1,4 +1,10 @@
-"""Decision logic: spoof check -> fused match -> PRESENT / REVIEW / UNKNOWN / SPOOF."""
+"""Decision logic: liveness -> fused match -> PRESENT / REVIEW / UNKNOWN / SPOOF.
+
+Liveness has 3 zones (median margin of the scan window):
+  margin <  SPOOF_BELOW                  -> SPOOF (not recorded)
+  SPOOF_BELOW <= margin < LIVE_MIN       -> uncertain: never auto PRESENT, goes to REVIEW
+  margin >= LIVE_MIN                     -> live, normal match rules apply
+"""
 
 import numpy as np
 
@@ -9,8 +15,11 @@ T_HIGH = 0.45          # is se upar (aur baqi shartein) = PRESENT
 T_LOW = 0.363          # is se neeche = UNKNOWN
 MIN_GAP = 0.05         # top-1 aur top-2 ka farq, kam ho to REVIEW
 MIN_FRAMES = 5         # is se kam usable frames = NO_FACE
-SPOOF_BELOW = 0.0      # median margin isse neeche = SPOOF
 FUSION_POWER = 1.0
+
+# Liveness thresholds (debug_margin data: real median +1.5, phone median -3.2 / -6.3)
+SPOOF_BELOW = -0.5                              # median isse neeche = SPOOF
+LIVE_MIN = liveness.LIVENESS_MARGIN_THRESHOLD   # median isse upar = live (0.5)
 
 
 def decide(window, roster_matrix):
@@ -40,14 +49,13 @@ def decide(window, roster_matrix):
     if score < T_LOW:
         return {**res, "status": "UNKNOWN", "reason": "low match score"}
 
-    live_ok = liveness.is_live(window["margins"])
     reasons = []
     if score < T_HIGH:
         reasons.append("score in uncertain zone")
     if gap < MIN_GAP:
         reasons.append("top-2 too close")
-    if not live_ok:
-        reasons.append("liveness uncertain")
+    if margin < LIVE_MIN:
+        reasons.append(f"liveness uncertain ({margin:.2f})")
 
     if reasons:
         return {**res, "status": "REVIEW", "reason": "; ".join(reasons)}

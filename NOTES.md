@@ -251,4 +251,42 @@ Limitation: This is a supervised baseline. No liveness detection or independent 
 - Quality finding: the 0.808 correlation between quality and genuine score comes almost entirely from the pose part (0.824). Blur, light and size saturated or showed no relation (blur -0.013) in the old IP Webcam data; the "blur", "far" and "dark" conditions were not really degraded.
 - T_HIGH 0.45, MIN_GAP 0.05 and the liveness threshold are placeholders, to be tuned in Phase 20.
 - Not tested yet: Abdullah/Arslan as PRESENT, unknown person, print, replay, dim light inside attend.py.
-- Limitations: one person, one phone, one webcam; threshold 3 tuned on the same data. Quality constants need new data on the built-in webcam.
+- Limitations: one person, one phone, one webcam; threshold 3 tuned on the same data. Quality constants need new data on the built-in webcam..\venv\Scripts\Activate.ps1
+
+
+## Phase 16: Liveness threshold tuning (live camera)
+
+### Problem
+- On attend.py, a real face was flagged SPOOF or "liveness uncertain" about 3 times out of 5.
+- Recognition scores were 0.9+, so matching was fine; only liveness was failing.
+- Cause: the old `LIVENESS_MARGIN_THRESHOLD = 3.0` failed about 85% of real-face frames on this camera.
+- decision.py had two inconsistent thresholds (`SPOOF_BELOW = 0.0` and the 3.0 in `is_live()`).
+
+### Measurement (scripts/debug_margin.py, 40 frames per run)
+| Run | Face width | Median margin | Min | Max |
+|---|---|---|---|---|
+| Real | ~151 px | +1.53 | +0.04 | +4.84 |
+| Phone photo | ~65 px | -6.28 | -9.52 | -3.39 |
+| Phone photo (close) | ~87 px | -3.17 | -5.38 | -0.90 |
+
+- No real-face frame was negative (below0 = 0%).
+- The phone margin rose as the face got bigger, so face size affects the margin.
+- Real and phone ranges do not overlap, but the gap is small (real min +0.04 vs phone_close max -0.90).
+
+### Final settings
+- `SPOOF_BELOW = -0.5` (median below this = SPOOF, not recorded)
+- `LIVE_MIN = liveness.LIVENESS_MARGIN_THRESHOLD = 0.5`
+- Margin between -0.5 and 0.5 = REVIEW ("liveness uncertain"), never auto PRESENT
+- `MIN_FRAMES = 5`, `DET_SCORE_MIN = 0.72`, `N_FRAMES = 12`
+- attend.py now shows face size (px) and the liveness margin on screen
+
+### Result
+- Real face: PRESENT.
+- Phone photo: SPOOF or REVIEW, never PRESENT.
+
+### Limitations (BASELINE for Phase 17 BEFORE/AFTER)
+- Data is one person, one phone, one lighting condition.
+- Phone test at ~150 px face size (phone_close2) not done yet.
+- Low-light and other-person/other-screen tests still pending.
+- Thresholds are provisional; they will be re-tuned on larger data in Phase 20.
+- Phase 13 CSV showed live margins of 7-13, but the live camera gives 1-5, so saved frames and live capture differ.

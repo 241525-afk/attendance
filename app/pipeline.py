@@ -7,15 +7,11 @@ import numpy as np
 from app import liveness, quality
 from app.face_utils import detect_faces, largest_face, align_face, embed_face
 
-DET_SCORE_MIN = 0.85
+DET_SCORE_MIN = 0.72   # 0.85 se 0.72 kiya - zyada frames pass honge
 
 
 def collect_window(cap, n_frames=12, timeout=10.0):
-    """Read frames until n_frames usable ones are collected (or timeout).
-
-    Returns dict with lists: embs, quals, margins, and counts.
-    Frames with no single face, low detector score, or quality < MIN_QUALITY are skipped.
-    """
+    """Read frames until n_frames usable ones are collected (or timeout)."""
     embs, quals, margins = [], [], []
     seen = skipped = 0
     t0 = time.time()

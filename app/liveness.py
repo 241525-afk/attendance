@@ -28,7 +28,7 @@ LIVENESS_THRESHOLD = 0.5
 
 # Phase 13: margin-based decision. Tuned on the same data (optimistic),
 # so re-check on new data before trusting it.
-LIVENESS_MARGIN_THRESHOLD = 3.0
+LIVENESS_MARGIN_THRESHOLD = 0.5
 
 NORM_MODES = ["div255", "half", "imagenet", "raw"]
 
