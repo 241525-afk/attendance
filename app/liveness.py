@@ -29,7 +29,6 @@ LIVENESS_THRESHOLD = 0.5
 # Phase 13: margin-based decision. Tuned on the same data (optimistic),
 # so re-check on new data before trusting it.
 LIVENESS_MARGIN_THRESHOLD = 0.5
-
 NORM_MODES = ["div255", "half", "imagenet", "raw"]
 
 _MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
